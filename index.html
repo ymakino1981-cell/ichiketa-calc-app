@@ -6,43 +6,74 @@
     <title>一桁 計算アプリ</title>
     <style>
         body { font-family: 'Arial', sans-serif; background-color: #ffe4e1; text-align: center; padding: 20px; }
-        h1 { color: #ff69b4; }
-        button { font-size: 24px; margin: 10px; padding: 10px 20px; background-color: #ffb6c1; border: none; border-radius: 8px; }
-        .number-btn { width: 60px; height: 60px; font-size: 24px; margin: 5px; background-color: #f0f8ff; border: 1px solid #ccc; border-radius: 10px; }
-        #question { font-size: 28px; margin: 20px; }
-        #result { font-size: 24px; margin: 20px; color: #20b2aa; }
-        #timer { font-size: 20px; margin: 10px; }
+        h1 { color: #ff69b4; font-size: 36px; }
+        button { font-size: 28px; margin: 10px; padding: 15px 25px; background-color: #ffb6c1; border: none; border-radius: 10px; }
+        .number-btn { width: 80px; height: 80px; font-size: 28px; margin: 8px; background-color: #f0f8ff; border: 1px solid #ccc; border-radius: 12px; }
+        #question { font-size: 32px; margin: 30px; }
+        #result { font-size: 28px; margin: 20px; color: #20b2aa; }
+        #timer { font-size: 24px; margin: 15px; }
+        input { font-size: 24px; padding: 5px; width: 100px; text-align: center; }
     </style>
 </head>
 <body>
     <h1>🧮 一桁 計算アプリ</h1>
-    <button onclick="startGame('plus')">➕ 足し算 25問</button>
-    <button onclick="startGame('minus')">➖ 引き算 25問</button>
+    <div id="setup">
+        <button onclick="selectMode('plus')">➕ 足し算</button>
+        <button onclick="selectMode('minus')">➖ 引き算</button><br><br>
+        <div id="questionCountInput" style="display:none;">
+            <label for="questionCount" style="font-size:24px;">出題数（10〜100）：</label>
+            <input type="number" id="questionCount" value="25" min="10" max="100">
+            <button onclick="startGame()">スタート！</button>
+        </div>
+    </div>
     <div id="game" style="display:none;">
-        <div id="timer"></div>
+        <div id="timer">⌛ 経過時間：0分0秒</div>
         <div id="question"></div>
         <div id="buttons"></div>
         <div id="result"></div>
     </div>
 
     <script>
-        let currentQuestion = 0, correct = 0, startTime, mode, answer;
+        let currentQuestion = 0, correct = 0, startTime, mode, answer, totalQuestions = 25;
+        let timerInterval;
 
-        function startGame(selectedMode) {
+        function selectMode(selectedMode) {
             mode = selectedMode;
+            document.getElementById("questionCountInput").style.display = "block";
+        }
+
+        function startGame() {
+            totalQuestions = parseInt(document.getElementById("questionCount").value);
+            if (isNaN(totalQuestions) || totalQuestions < 10 || totalQuestions > 100) {
+                alert("10〜100の間で入力してください");
+                return;
+            }
             currentQuestion = 0;
             correct = 0;
+            document.getElementById("setup").style.display = "none";
             document.getElementById("game").style.display = "block";
             document.getElementById("result").innerText = "";
             startTime = new Date();
+            updateTimer();
+            timerInterval = setInterval(updateTimer, 1000);
             nextQuestion();
         }
 
+        function updateTimer() {
+            let elapsed = Math.floor((new Date() - startTime) / 1000);
+            let minutes = Math.floor(elapsed / 60);
+            let seconds = elapsed % 60;
+            document.getElementById("timer").innerText = `⌛ 経過時間：${minutes}分${seconds}秒`;
+        }
+
         function nextQuestion() {
-            if (currentQuestion >= 25) {
-                let timeTaken = Math.round((new Date() - startTime) / 1000);
-                document.getElementById("question").innerText = "✅ 終了！" + correct + "/25問正解";
-                document.getElementById("timer").innerText = "⌛ かかった時間：" + timeTaken + " 秒";
+            if (currentQuestion >= totalQuestions) {
+                clearInterval(timerInterval);
+                let elapsed = Math.floor((new Date() - startTime) / 1000);
+                let minutes = Math.floor(elapsed / 60);
+                let seconds = elapsed % 60;
+                document.getElementById("question").innerText = `✅ 終了！${correct}/${totalQuestions}問正解`;
+                document.getElementById("timer").innerText = `⌛ かかった時間：${minutes}分${seconds}秒`;
                 document.getElementById("buttons").innerHTML = "";
                 return;
             }
@@ -67,14 +98,14 @@
             if (userInput === answer) {
                 correct++;
                 document.getElementById("result").innerText = "⭕ せいかい！";
+                currentQuestion++;
+                setTimeout(() => {
+                    document.getElementById("result").innerText = "";
+                    nextQuestion();
+                }, 1000);
             } else {
                 document.getElementById("result").innerText = "❌ まちがい！";
             }
-            currentQuestion++;
-            setTimeout(() => {
-                document.getElementById("result").innerText = "";
-                nextQuestion();
-            }, 1000);
         }
     </script>
 </body>
