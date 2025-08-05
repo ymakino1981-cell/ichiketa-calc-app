@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>一桁 計算アプリ</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; background-color: #ffe4e1; text-align: center; padding: 20px; }
+        h1 { color: #ff69b4; }
+        button { font-size: 24px; margin: 10px; padding: 10px 20px; background-color: #ffb6c1; border: none; border-radius: 8px; }
+        .number-btn { width: 60px; height: 60px; font-size: 24px; margin: 5px; background-color: #f0f8ff; border: 1px solid #ccc; border-radius: 10px; }
+        #question { font-size: 28px; margin: 20px; }
+        #result { font-size: 24px; margin: 20px; color: #20b2aa; }
+        #timer { font-size: 20px; margin: 10px; }
+    </style>
+</head>
+<body>
+    <h1>🧮 一桁 計算アプリ</h1>
+    <button onclick="startGame('plus')">➕ 足し算 25問</button>
+    <button onclick="startGame('minus')">➖ 引き算 25問</button>
+    <div id="game" style="display:none;">
+        <div id="timer"></div>
+        <div id="question"></div>
+        <div id="buttons"></div>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        let currentQuestion = 0, correct = 0, startTime, mode, answer;
+
+        function startGame(selectedMode) {
+            mode = selectedMode;
+            currentQuestion = 0;
+            correct = 0;
+            document.getElementById("game").style.display = "block";
+            document.getElementById("result").innerText = "";
+            startTime = new Date();
+            nextQuestion();
+        }
+
+        function nextQuestion() {
+            if (currentQuestion >= 25) {
+                let timeTaken = Math.round((new Date() - startTime) / 1000);
+                document.getElementById("question").innerText = "✅ 終了！" + correct + "/25問正解";
+                document.getElementById("timer").innerText = "⌛ かかった時間：" + timeTaken + " 秒";
+                document.getElementById("buttons").innerHTML = "";
+                return;
+            }
+            let a = Math.floor(Math.random() * 9) + 1;
+            let b = Math.floor(Math.random() * 9) + 1;
+            if (mode === 'minus' && a < b) [a, b] = [b, a];
+            answer = mode === 'plus' ? a + b : a - b;
+            document.getElementById("question").innerText = `${currentQuestion+1}問目: ${a} ${mode==='plus'?'＋':'−'} ${b} = ?`;
+            renderButtons();
+        }
+
+        function renderButtons() {
+            let html = "";
+            for (let i = 1; i <= 18; i++) {
+                html += `<button class="number-btn" onclick="checkAnswer(${i})">${i}</button>`;
+                if (i % 6 === 0) html += "<br>";
+            }
+            document.getElementById("buttons").innerHTML = html;
+        }
+
+        function checkAnswer(userInput) {
+            if (userInput === answer) {
+                correct++;
+                document.getElementById("result").innerText = "⭕ せいかい！";
+            } else {
+                document.getElementById("result").innerText = "❌ まちがい！";
+            }
+            currentQuestion++;
+            setTimeout(() => {
+                document.getElementById("result").innerText = "";
+                nextQuestion();
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
